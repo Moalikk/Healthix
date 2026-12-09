@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="QUICKCARE citizen portal dashboard demo for government hospital appointments and queues." name="description"/>
+<title>Citizen Portal | QUICKCARE</title>
+
+<link href="../css/citizen.css" rel="stylesheet"/>
+<link href="../css/common.css" rel="stylesheet"/></head>
+<body><button aria-label="Close navigation" class="nav-overlay" id="navOverlay" type="button"></button>
+<div class="app">
+<aside class="sidebar" id="citizenSidebar">
+<a class="brand" href="#dashboard"><span class="brand-icon">✚</span><span><span class="brand-name">QUICKCARE</span><span class="brand-sub">CITIZEN PORTAL</span></span></a>
+<div><div class="nav-label">MAIN MENU</div><nav aria-label="Main navigation" class="nav"><a class="active" href="#dashboard"><span class="nav-icon">▦</span> Home</a><a href="#appointments"><span class="nav-icon">＋</span> My Appointment </a><a href="#quick-actions"><span class="nav-icon">▣</span> Find &amp; Book </a><a href="#my-health-records"><span class="nav-icon">▤</span> Health Records (soon)</a></nav></div>
+<div><div class="nav-label">ACCOUNT</div><nav class="nav"><a data-toast="Profile settings are a future feature in this student demo." href="#profile"><span class="nav-icon">♙</span>My Profile</a><a data-toast="For a real service, contact the official hospital help desk." href="#help"><span class="nav-icon">ⓘ</span>Help &amp; Support</a></nav></div>
+<div class="side-help"><strong>Need a little help?</strong><p>Learn what to prepare before visiting a public hospital.</p><a data-toast="Help guide: choose a department, request a visit, and wait for official confirmation." href="#help">Open help guide →</a></div>
+</aside>
+<main class="main" id="dashboard">
+<header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button aria-controls="citizenSidebar" aria-expanded="false" aria-label="Show navigation" class="icon-btn mobile-menu" id="mobileMenu">☰</button><div class="crumb">Citizen Portal <span style="padding:0 6px;color:#bdc9cc">/</span> <strong>Dashboard</strong></div></div><div class="top-actions"><button aria-label="Toggle simple mode" class="icon-btn" id="simpleModeButton" title="Simple mode">Aa</button><button aria-label="Notifications" class="icon-btn" id="notificationButton" title="Notifications">♧</button><button class="logout-btn" id="logoutBtn" type="button">Sign out</button><div class="profile"><div class="avatar" id="profileAvatar">…</div><div class="profile-info"><div class="profile-name" id="profileName">Loading…</div><div class="profile-role">Citizen account</div></div></div></div></header>
+<div class="content">
+<section class="welcome"><div><div class="eyebrow">Your health, your time</div><h1 id="welcomeTitle">Good day</h1><p>Welcome to our hospital dashboard. Plan your visit and keep track of appointment information in one place.</p></div><div class="date-chip" id="todayDate">📅 Loading date…</div></section>
+<section class="banner"><div class="banner-copy"><span class="banner-tag">✦ A simpler hospital journey</span><h2>Less waiting-room worry.<br/>More clarity before you go.</h2><p>Request an appointment, review your visit details, and explore how queue updates could help you plan ahead.</p><button class="btn btn-white" data-action="book">＋ Request an Appointment</button></div><div aria-hidden="true" class="banner-art">✚</div></section>
+<section aria-label="Dashboard overview"><div class="section-title"><h2>Your overview</h2></div><div class="stats">
+<article class="stat"><div class="stat-top"><span class="stat-label">Appointments</span><span class="stat-icon ic-teal">▣</span></div><div class="stat-number" id="appointmentCount">0</div><div class="stat-foot">All your requests</div></article>
+<article class="stat"><div class="stat-top"><span class="stat-label">Pending requests</span><span class="stat-icon ic-amber">◷</span></div><div class="stat-number" id="pendingCount">0</div><div class="stat-foot">Awaiting confirmation</div></article>
+<article class="stat"><div class="stat-top"><span class="stat-label">My queue number</span><span class="stat-icon ic-blue">☷</span></div><div class="stat-number" id="queueStat">—</div><div class="stat-foot" id="queueStatFoot">No active queue</div></article>
+<article class="stat"><div class="stat-top"><span class="stat-label">Notifications</span><span class="stat-icon ic-green">♧</span></div><div class="stat-number" id="unreadStat">0</div><div class="stat-foot">Unread updates</div></article>
+</div></section>
+<div class="dashboard-grid">
+<section class="panel" id="appointments"><div class="panel-head"><h3>My appointments</h3></div>
+<div id="appointmentList"><div class="empty-note">Loading…</div></div></section>
+<section class="panel queue-panel" id="queue-status"><div class="panel-head"><h3>My queue status</h3><span class="pill pill-demo">LIVE</span></div><div class="queue-top"><div><div class="queue-label">Queue number</div><div class="queue-number" id="queueNumber">—</div><div class="queue-label" id="queueService">No active queue</div></div><span class="stat-icon ic-teal" style="width:48px;height:48px;font-size:23px">☷</span></div><div class="queue-progress"><span id="queueBar" style="width:0%"></span></div><div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted)"><span id="queueStage">Send a request to get a queue number.</span></div><div class="queue-details"><div class="queue-detail"><span>Doctor</span><strong id="queueDoctor">—</strong></div><div class="queue-detail"><span>Visit date</span><strong id="queueDate">—</strong></div></div></section>
+</div>
+<section id="quick-actions"><div class="section-title"><h2>Quick actions</h2><span>What would you like to do?</span></div><div class="quick-actions">
+<button class="action" data-action="book"><span class="action-icon">＋</span><strong>Request a visit</strong><span>Choose a department and preferred date.</span></button>
+<button class="action" data-scroll="queue-status"><span class="action-icon">☷</span><strong>Check queue</strong><span>See your queue number and status.</span></button>
+<button class="action" data-scroll="notifications"><span class="action-icon">♧</span><strong>Notifications</strong><span>Updates when staff confirm or call you.</span></button>
+<button class="action" data-toast="Bring official identification and follow the hospital's own instructions. Requirements may differ by service."><span class="action-icon">✓</span><strong>Visit checklist</strong><span>Review what to prepare before you go.</span></button>
+</div></section>
+<section id="citizen-tools">
+<div class="section-title"><h2>Citizen-friendly tools</h2><span>Designed for different literacy and language needs</span></div>
+<div class="feature-hub">
+<section class="panel ai-chat">
+<div class="panel-head"><h3>✦ QuickCare Health Guide</h3><span class="pill pill-demo">ASSISTANT</span></div>
+<p class="chat-intro">Ask general questions about preparing for a hospital visit, choosing a department, or understanding common health words. Choose a language below.</p>
+<div aria-live="polite" class="chat-messages" id="chatMessages">
+<div class="chat-bubble bot">Hello! I can help explain general health information and how to prepare for an appointment. I cannot diagnose a disease or replace a qualified health professional. What would you like help understanding?</div>
+</div>
+<div class="chat-controls">
+<select aria-label="Choose chat language" id="chatLanguage"><option value="en">English</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu</option><option value="ar">العربية (Arabic)</option></select>
+<input aria-label="Your question" id="chatQuestion" placeholder="Type a question in your language…"/>
+</div>
+<button class="btn btn-primary chat-send" id="sendChat" type="button">Send question ↗</button>
+<p class="safety-note">Safety first: this does not provide diagnosis or treatment. If symptoms feel severe or life-threatening, contact local emergency services or go to the nearest emergency department.</p>
+</section>
+<section class="panel translator-card">
+<div class="panel-head"><h3>🗣️ Medical words, made simple</h3><span class="pill pill-demo">TRANSLATOR</span></div>
+<p>Paste a medical term or choose an example to see a plain-language explanation. This is a small offline  dictionary, not a complete medical translator.</p>
+<div class="field" style="margin:0"><label for="medicalTerm">Medical word or phrase</label><input class="translator-input" id="medicalTerm" placeholder="e.g. hypertension"/></div>
+<div class="translation-examples"><button class="term-chip" data-term="hypertension">Hypertension</button><button class="term-chip" data-term="outpatient">Outpatient</button><button class="term-chip" data-term="fasting">Fasting</button><button class="term-chip" data-term="referral">Referral</button></div>
+<button class="btn btn-primary" id="explainTerm" type="button">Explain in simple words</button>
+<div aria-live="polite" class="translator-output" id="translationOutput">Your simple explanation will appear here.</div>
+<p>For important instructions, medicine labels, test results, or consent forms, ask a qualified healthcare professional to explain them in your preferred language.</p>
+</section>
+</div>
+</section>
+<div class="extra-grid">
+<section class="panel" id="visit-readiness">
+<div class="panel-head"><h3>✓ Visit Readiness Checker</h3><span class="pill pill-demo">INTERACTIVE </span></div>
+<p class="modal-note" style="margin:0 0 14px">Tick what you have prepared. Requirements vary by hospital and appointment type, so follow the hospital's official instructions.</p>
+<div class="checklist" id="readinessChecklist">
+<label class="checkline"><input type="checkbox"/> I checked the appointment date, time, and department.</label>
+<label class="checkline"><input type="checkbox"/> I checked the hospital's official ID/document requirements.</label>
+<label class="checkline"><input type="checkbox"/> I checked whether a referral or prior test is required.</label>
+<label class="checkline"><input type="checkbox"/> I know the hospital location and how to get there.</label>
+</div>
+<div class="queue-details"><div class="queue-detail"><span>Checklist progress</span><strong id="readinessProgress">0 of 4 complete</strong></div><div class="queue-detail"><span>Readiness</span><strong id="readinessStatus">Not finished</strong></div></div>
+</section>
+<section class="panel" id="visit-guide">
+<div class="panel-head"><h3>🏥 Hospital Visit Guide</h3><span class="pill pill-demo">GUIDE</span></div>
+<div class="guide-grid" id="guideGrid"><div class="empty-note">Loading departments…</div></div>
+</section>
+</div>
+<section class="panel" id="appointment-management" style="margin-top:18px">
+<div class="panel-head"><h3>↻ Change or cancel a request</h3><span class="pill pill-demo">COMING SOON</span></div>
+<p class="modal-note">Online change and cancellation are not available yet. To change or cancel a request, please contact the hospital help desk.</p>
+</section>
+<div class="bottom-grid">
+<section class="panel" id="notifications"><div class="panel-head"><h3>🔔 Appointment confirmations &amp; notifications</h3></div>
+<div class="notification-list" id="notificationList"><div class="empty-note">Loading…</div></div>
+<p class="modal-note" style="margin:12px 0 0">Updates appear here when staff confirm, decline or call your request.</p>
+</section>
+<section class="panel" id="announcements"><div class="panel-head"><h3>Service announcements</h3></div>
+<article class="notice"><span class="notice-icon">ⓘ</span><div><strong>Check official service hours</strong><p>Confirm clinic hours and availability through the hospital's official channels.</p></div></article>
+<article class="notice"><span class="notice-icon">♧</span><div><strong>Protect your personal information</strong><p>Never share passwords or sensitive medical details on a public or unverified website.</p></div></article>
+</section>
+
+<section class="panel" id="help"><div class="panel-head"><h3>Before your hospital visit</h3><a data-toast="This checklist is general. Follow instructions from your hospital." href="#help">Checklist ↗</a></div>
+<article class="notice"><span class="notice-icon">1</span><div><strong>Confirm the right department</strong><p>Check which clinic or service can help with your needs.</p></div></article>
+<article class="notice"><span class="notice-icon">2</span><div><strong>Check official requirements</strong><p>Ask the hospital what documents or referral details are needed.</p></div></article>
+<article class="notice"><span class="notice-icon">3</span><div><strong>Wait for official confirmation</strong><p>A request is only confirmed after hospital staff review it. You will get a queue number then.</p></div></article></section>
+</div>
+<section class="panel" id="my-health-records" style="margin-top:22px">
+<div class="panel-head"><h3>▤ My Health Records</h3><span class="pill pill-demo">COMING SOON</span></div>
+<p class="modal-note">Keeping reports, prescriptions and test results in one place needs a secure server and verified records, so it is planned for a later version. Please keep using the documents given by your hospital.</p>
+</section>
+<footer class="footer">QUICKCARE · Government Hospital Appointment &amp; Queue Management System<br/></footer>
+</div>
+</main></div>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+<div aria-labelledby="modalTitle" aria-modal="true" class="modal-backdrop" id="bookingModal" role="dialog"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Request an appointment</h3><button aria-label="Close" class="close-btn" id="closeModal">✕</button></div>
+<form id="bookingForm">
+<div class="field"><label for="demoHospital">Hospital</label><select id="demoHospital" required=""><option value="">Loading…</option></select><div class="hospital-info" id="hospitalInfo">Choose a hospital, then a department.</div></div>
+<div class="field"><label for="demoDepartment">Department / clinic</label><select id="demoDepartment" required=""><option value="">Choose a hospital first</option></select></div>
+<div class="field"><label for="demoDate">Preferred date</label><input id="demoDate" required="" type="date"/><p class="modal-note" style="margin:6px 0 0">You get a queue number after hospital staff confirm your request. The visit time follows the queue.</p></div>
+<div class="field"><label for="demoNote">Your complaint (short, optional)</label><textarea id="demoNote" maxlength="500" placeholder="For example: fever and cough for two days"></textarea></div>
+<button class="btn btn-primary" id="bookingSubmit" style="width:100%" type="submit">Send request</button>
+<p class="modal-note" style="margin:12px 0 0">Do not write sensitive medical details. In an emergency call 112 or go to the nearest emergency room.</p>
+<div class="modal-note" id="formResult" role="status" style="display:none;padding:12px;border-radius:10px;margin-top:12px"></div></form></div></div>
+
+<script defer src="../js/api.js"></script>
+<script defer src="../js/citizen.js"></script></body></html>

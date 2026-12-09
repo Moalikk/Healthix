@@ -12,7 +12,7 @@ Semua endpoint bertanda "Bearer token" memakai header `Authorization: Bearer <to
 - Semua batas bisa diubah lewat `.env` (lihat docs/LOADTEST.md).
 
 ## GET /departments
-Returns the list of departments with their hospital name.
+Returns the list of departments with their hospital name. Each item also has `hospital_id`.
 
 Response 200:
 ```json
@@ -105,6 +105,7 @@ Butuh Bearer token. Token dihapus, sehingga tidak bisa dipakai lagi.
 ## GET /staff/appointments
 Khusus staff (Bearer token, role `staff`). Daftar semua permohonan, urgent di atas.
 Query opsional: `date`, `status`, `department_id`.
+Setiap item juga berisi `doctor_name`, `created_at`, dan `updated_at`.
 
 ## PATCH /staff/appointments/{id}/confirm
 Body: `doctor_id` (wajib, harus dokter di departemen yang sama), `priority` (`routine`/`urgent`), `staff_note`.
@@ -133,7 +134,7 @@ Butuh Bearer token. Daftar permohonan milik user yang login (terbaru dulu).
 
 Response 200:
 ```json
-{ "data": [ { "id": 1, "appointment_date": "2026-11-22", "status": "pending", "queue_number": null, "department_name": "Dermatology", "hospital_name": "Sample General Hospital", "doctor_name": null } ] }
+{ "data": [ { "id": 1, "appointment_date": "2026-11-22", "status": "pending", "queue_number": null, "department_name": "Dermatology", "hospital_name": "Sample General Hospital", "doctor_name": null, "created_at": "2026-11-21 09:00:00" } ] }
 ```
 
 ## POST /appointments

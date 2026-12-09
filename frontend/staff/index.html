@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="QuickCare hospital staff dashboard" name="description"/>
+<title>Staff Dashboard | QUICKCARE</title>
+<link href="../css/staff.css" rel="stylesheet"/>
+<link href="../css/common.css" rel="stylesheet"/>
+<script defer src="../js/api.js"></script>
+<script defer src="../js/staff.js"></script>
+</head>
+<body><button aria-label="Close navigation" class="nav-overlay" id="staffNavOverlay" type="button"></button>
+<div class="app">
+<aside class="sidebar" id="staffSidebar">
+<a class="brand" href="#dashboard"><span class="brand-icon">✚</span><span><span class="brand-name">QUICKCARE</span><span class="brand-sub">HOSPITAL STAFF</span></span></a>
+<div><div class="nav-label">WORKSPACE</div><nav class="nav"><a class="active" href="#dashboard">▦ &nbsp; Overview</a><a href="#priority">⚑ &nbsp; Urgent requests</a><a href="#doctors">✚ &nbsp; Doctors on duty</a><a href="#appointments">▣ &nbsp; Appointment requests</a><a href="#government-reports">▤ &nbsp; Reports</a></nav></div>
+<div class="notice">Clinical urgency must be assessed by authorized healthcare staff under approved hospital procedures.</div>
+</aside>
+<main class="main" id="dashboard">
+<header class="topbar"><div class="crumb"><button aria-controls="staffSidebar" aria-expanded="false" aria-label="Open staff navigation" class="icon-btn staff-mobile-menu" id="staffMobileMenu" type="button">☰</button>Staff Portal / <strong>Dashboard</strong></div><div class="profile"><div class="avatar" id="profileAvatar">HS</div><div><div class="profile-name" id="profileName">Hospital Staff</div><div class="profile-role">Queue coordinator</div></div><button class="logout-btn" id="logoutBtn" type="button">Log out</button></div></header>
+<div class="content">
+<section class="welcome"><div><div class="eyebrow">Staff workspace</div><h1 id="welcomeTitle">Good day, Hospital Team</h1><p>Review appointment requests, process queue updates, and see service workload in one place.</p></div><span class="pill" id="todayDate"></span></section>
+<section class="banner"><strong>One clear view of today's workflow</strong><p>Requests marked urgent by staff appear first. This flag is not a clinical triage decision and does not replace medical assessment.</p></section>
+<section aria-label="Service overview" class="stats">
+<article class="stat"><div class="stat-label">Pending requests</div><div class="stat-number" id="pendingCount">0</div><div class="stat-foot">Awaiting staff review</div></article>
+<article class="stat"><div class="stat-label">Urgent in queue</div><div class="stat-number" id="reviewCount">0</div><div class="stat-foot">Marked urgent by staff</div></article>
+<article class="stat"><div class="stat-label">Active in queue</div><div class="stat-number" id="activeCount">0</div><div class="stat-foot">Confirmed or called</div></article>
+<article class="stat"><div class="stat-label">Departments</div><div class="stat-number" id="deptCount">0</div><div class="stat-foot">Registered in the system</div></article>
+</section>
+<div class="grid">
+<section class="panel" id="priority">
+<div class="panel-head"><h2>⚑ Urgent requests</h2><span class="pill pill-red">STAFF REVIEW</span></div>
+<div class="priority-banner"><span class="priority-icon">!</span><div><strong>Urgent flags are not clinical triage</strong><p>Check these requests first. Emergency cases should be directed to immediate emergency help (112).</p></div></div>
+<div class="queue-list" id="priorityList"></div>
+</section>
+<section class="panel" id="bottlenecks">
+<div class="panel-head"><h2>▥ Active requests by department</h2><span class="pill">LIVE</span></div>
+<p class="muted">Pending, confirmed and called requests, counted from the current list.</p>
+<div id="deptLoad"></div>
+</section>
+</div>
+<section class="panel" id="doctors" style="margin-top:18px">
+<div class="panel-head"><h2>✚ Doctors on duty today</h2><span class="pill pill-green" id="doctorsDate"></span></div>
+<div id="doctorList"></div>
+</section>
+<section class="panel" id="appointments" style="margin-top:18px">
+<div class="panel-head"><h2>▣ Appointment request management</h2><span class="pill">WORKFLOW</span></div>
+<div class="filter-row"><input aria-label="Search requests" id="searchRequests" placeholder="Search by request ID, citizen or department…"/><select aria-label="Filter appointment requests by status" id="statusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="called">Called</option><option value="completed">Completed</option><option value="declined">Declined</option><option value="missed">Missed</option></select><button class="btn btn-light" id="refreshButton" type="button">Refresh list</button></div>
+<div class="queue-list" id="requestList"></div>
+</section>
+<section class="panel" id="government-reports" style="margin-top:18px">
+<div class="panel-head"><h2>▤ Hospital performance report</h2><span class="pill">LIVE DATA</span></div>
+<p class="muted">Operational indicators calculated from all requests in the system.</p>
+<div class="stats report-stats">
+<article class="stat"><div class="stat-label">Total requests</div><div class="stat-number" id="reportTotal">0</div></article>
+<article class="stat"><div class="stat-label">Completed</div><div class="stat-number" id="reportCompleted">0</div></article>
+<article class="stat"><div class="stat-label">Average processing time</div><div class="stat-number" id="reportWait">—</div><div class="stat-foot">Request to completion</div></article>
+<article class="stat"><div class="stat-label">Declined / missed</div><div class="stat-number" id="reportCancelled">0</div></article>
+</div>
+<div class="report-grid"><div><h3>Most requested departments</h3><div id="reportDepartments" class="report-list"></div></div></div>
+</section>
+<footer class="footer">QUICKCARE · Government Hospital Appointment &amp; Queue Management System<br/></footer>
+</div>
+</main>
+</div>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+</body>
+</html>

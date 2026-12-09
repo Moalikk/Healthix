@@ -1,109 +1,125 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Log in | QUICKCARE</title>
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); }
-        .auth-card { width: 100%; max-width: 400px; background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; }
-        .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-        .auth-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
-        .auth-tabs button { flex: 1; padding: 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-weight: 800; font-size: 12px; cursor: pointer; color: var(--ink); }
-        .auth-tabs button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-        .auth-error { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 14px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in | QuickCare</title>
+<link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/common.css">
 </head>
-<body>
-<div class="auth-wrap">
-    <div class="auth-card">
-        <div class="auth-brand">
-            <span class="brand-icon">✚</span>
-            <div>
-                <strong style="font-size:16px">QUICKCARE</strong><br>
-                <span style="font-size:11px;color:var(--muted)">Hospital appointment portal</span>
-            </div>
-        </div>
+<body class="portal-page">
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">✚</span><span>QuickCare<small>GOVERNMENT HOSPITAL SERVICES</small></span></a>
+  <a href="index.html" class="back-link">← Home</a>
+</header>
 
-        <div class="auth-tabs">
-            <button type="button" id="tabLogin" class="active">Log in</button>
-            <button type="button" id="tabRegister">Create account</button>
-        </div>
+<main class="auth-main">
+  <span class="eyebrow" id="authEyebrow">WELCOME TO QUICKCARE</span>
+  <h1 id="authTitle">Sign in</h1>
+  <p id="authIntro">Use one account for the citizen portal or the hospital staff portal. Your account decides where you go next.</p>
 
-        <div class="auth-error" id="authError" role="alert"></div>
-
-        <form id="authForm">
-            <div class="field" id="nameField" style="display:none">
-                <label for="name">Full name</label>
-                <input id="name" autocomplete="name">
-            </div>
-            <div class="field">
-                <label for="email">Email</label>
-                <input id="email" type="email" autocomplete="email" required>
-            </div>
-            <div class="field">
-                <label for="password">Password</label>
-                <input id="password" type="password" minlength="8" autocomplete="current-password" required>
-            </div>
-            <button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%">Log in</button>
-        </form>
+  <div class="auth-card">
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" id="tabLogin" class="active">Sign in</button>
+      <button type="button" id="tabRegister">Create citizen account</button>
     </div>
-</div>
+
+    <div class="auth-error" id="authError" role="alert"></div>
+
+    <form id="authForm">
+      <div class="auth-field" id="nameField" style="display:none">
+        <label for="name">Full name</label>
+        <input id="name" autocomplete="name" maxlength="100">
+      </div>
+      <div class="auth-field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="auth-field">
+        <label for="password">Password</label>
+        <input id="password" type="password" minlength="8" autocomplete="current-password" required>
+      </div>
+      <button class="auth-submit" type="submit" id="submitBtn">Sign in</button>
+    </form>
+
+    <div class="auth-demo">
+      Demo accounts (password: <strong>password123</strong>)
+      <div class="auth-demo-buttons">
+        <button type="button" id="fillCitizen">Fill citizen demo</button>
+        <button type="button" id="fillStaff">Fill staff demo</button>
+      </div>
+    </div>
+  </div>
+  <p class="note">Student prototype. Do not enter real patient information.</p>
+</main>
 
 <script src="js/api.js"></script>
 <script>
-    let mode = "login";
+(function () {
+  const params = new URLSearchParams(location.search);
+  const roleHint = params.get("role"); // hanya petunjuk tampilan; peran asli ditentukan backend
 
-    // Sudah login? langsung ke dashboard sesuai role
-    (function () {
-        const user = getUser();
-        if (getToken() && user) goTo(user.role === "staff" ? PAGES.staff : PAGES.citizen);
-    })();
+  // Sudah login? langsung ke dashboard sesuai peran.
+  const existing = getUser();
+  if (getToken() && existing && PAGES[existing.role]) { goTo(PAGES[existing.role]); return; }
 
-    const errorBox = document.getElementById("authError");
+  const $ = (id) => document.getElementById(id);
+  let mode = "login";
 
-    function setMode(newMode) {
-        mode = newMode;
-        const isRegister = mode === "register";
-        document.getElementById("tabLogin").classList.toggle("active", !isRegister);
-        document.getElementById("tabRegister").classList.toggle("active", isRegister);
-        document.getElementById("nameField").style.display = isRegister ? "block" : "none";
-        document.getElementById("name").required = isRegister;
-        document.getElementById("submitBtn").textContent = isRegister ? "Create account" : "Log in";
-        errorBox.style.display = "none";
+  function setMode(next) {
+    mode = next;
+    const reg = mode === "register";
+    $("nameField").style.display = reg ? "block" : "none";
+    $("name").required = reg;
+    $("authTitle").textContent = reg ? "Create citizen account" : "Sign in";
+    $("submitBtn").textContent = reg ? "Create account" : "Sign in";
+    $("password").autocomplete = reg ? "new-password" : "current-password";
+    $("tabLogin").classList.toggle("active", !reg);
+    $("tabRegister").classList.toggle("active", reg);
+    $("authError").style.display = "none";
+  }
+
+  if (roleHint === "staff") {
+    // Akun staff dibuat oleh rumah sakit, bukan mendaftar sendiri.
+    $("tabRegister").style.display = "none";
+    $("authTabs").classList.add("single");
+    $("authEyebrow").textContent = "HOSPITAL STAFF PORTAL";
+    $("authIntro").textContent = "Sign in with your hospital staff account.";
+    $("fillCitizen").style.display = "none";
+  } else if (roleHint === "citizen") {
+    $("authEyebrow").textContent = "CITIZEN PORTAL";
+    $("authIntro").textContent = "Sign in to request appointments and follow your queue, or create a free citizen account.";
+    $("fillStaff").style.display = "none";
+  }
+
+  $("tabLogin").addEventListener("click", () => setMode("login"));
+  $("tabRegister").addEventListener("click", () => setMode("register"));
+  $("fillCitizen").addEventListener("click", () => { setMode("login"); $("email").value = "citizen@quickcare.test"; $("password").value = "password123"; });
+  $("fillStaff").addEventListener("click", () => { setMode("login"); $("email").value = "staff@quickcare.test"; $("password").value = "password123"; });
+
+  $("authForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const box = $("authError");
+    box.style.display = "none";
+    $("submitBtn").disabled = true;
+    try {
+      const data = { email: $("email").value.trim(), password: $("password").value };
+      let result;
+      if (mode === "register") {
+        data.name = $("name").value.trim();
+        result = await register(data);
+      } else {
+        result = await login(data);
+      }
+      saveSession(result);
+      goTo(PAGES[result.user.role] || PAGES.citizen);
+    } catch (err) {
+      box.textContent = err.message;
+      box.style.display = "block";
+      $("submitBtn").disabled = false;
     }
-
-    document.getElementById("tabLogin").addEventListener("click", () => setMode("login"));
-    document.getElementById("tabRegister").addEventListener("click", () => setMode("register"));
-
-    document.getElementById("authForm").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        errorBox.style.display = "none";
-        const button = document.getElementById("submitBtn");
-        button.disabled = true;
-
-        const data = {
-            email: document.getElementById("email").value,
-            password: document.getElementById("password").value,
-        };
-
-        try {
-            let result;
-            if (mode === "register") {
-                data.name = document.getElementById("name").value;
-                result = await register(data);
-            } else {
-                result = await login(data);
-            }
-            saveSession(result);
-            goTo(result.user.role === "staff" ? PAGES.staff : PAGES.citizen);
-        } catch (err) {
-            errorBox.textContent = err.message;
-            errorBox.style.display = "block";
-            button.disabled = false;
-        }
-    });
+  });
+})();
 </script>
 </body>
 </html>

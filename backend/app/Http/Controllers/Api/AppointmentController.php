@@ -17,6 +17,8 @@ class AppointmentController extends Controller
 
         $appointments = DB::table('appointments')
             ->join('departments', 'appointments.department_id', '=', 'departments.id')
+            ->join('hospitals', 'departments.hospital_id', '=', 'hospitals.id')
+            ->leftJoin('doctors', 'appointments.doctor_id', '=', 'doctors.id')
             ->where('appointments.user_id', $request->user()->id)
             ->orderByDesc('appointments.created_at')
             ->select(
@@ -25,7 +27,10 @@ class AppointmentController extends Controller
                 'appointments.complaint',
                 'appointments.status',
                 'appointments.queue_number',
-                'departments.name as department_name'
+                'appointments.created_at',
+                'departments.name as department_name',
+                'hospitals.name as hospital_name',
+                'doctors.name as doctor_name'
             )
             ->get();
 

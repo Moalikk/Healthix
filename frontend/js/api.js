@@ -1,9 +1,16 @@
+// Penghubung ke backend Laravel. Dipakai oleh login.html, citizen/index.html dan staff/index.html.
+// Alamat API mengikuti host yang dipakai membuka halaman (port 8000), jadi tidak perlu diubah
+// saat dibuka dari laptop lain atau dari VM.
 const API_BASE = "http://" + (window.location.hostname || "127.0.0.1") + ":8000/api";
+
+// Folder frontend (dihitung dari lokasi file ini: frontend/js/api.js -> frontend/)
+const FRONTEND_ROOT = new URL("../", document.currentScript.src).href;
+
 // Nama halaman. Kalau file diganti nama, ubah di sini saja.
 const PAGES = {
   login: "login.html",
-  citizen: "citizen-dashboard.html",
-  staff: "staff-dashboard.html",
+  citizen: "citizen/index.html",
+  staff: "staff/index.html",
 };
 
 const TOKEN_KEY = "quickcare_token";
@@ -32,7 +39,15 @@ function clearSession() {
 }
 
 function goTo(page) {
-  window.location.href = encodeURI(page);
+  window.location.href = FRONTEND_ROOT + page;
+}
+
+// Pastikan user sudah login dengan peran yang benar; kalau tidak, kembali ke login.
+function requireRole(role) {
+  const user = getUser();
+  if (!getToken() || !user) { goTo(PAGES.login); return null; }
+  if (user.role !== role) { goTo(PAGES[user.role] || PAGES.login); return null; }
+  return user;
 }
 
 // Fungsi dasar: semua request lewat sini.
@@ -49,7 +64,7 @@ async function apiRequest(path, { method = "GET", body = null, auth = true } = {
       body: body ? JSON.stringify(body) : null,
     });
   } catch {
-    throw new Error("Cannot reach the server. Is 'php artisan serve' running?");
+    throw new Error("Cannot reach the server. Please check that the backend is running.");
   }
 
   const result = await response.json().catch(() => ({}));
@@ -58,7 +73,7 @@ async function apiRequest(path, { method = "GET", body = null, auth = true } = {
     // Token tidak berlaku lagi -> login ulang
     clearSession();
     goTo(PAGES.login);
-    throw new Error("Please log in again.");
+    throw new Error("Please sign in again.");
   }
 
   if (!response.ok) {
@@ -75,15 +90,23 @@ const register = (data) => apiRequest("/register", { method: "POST", body: data,
 const login = (data) => apiRequest("/login", { method: "POST", body: data, auth: false });
 const logout = () => apiRequest("/logout", { method: "POST" });
 
+async function signOut() {
+  try { await logout(); } catch {}
+  clearSession();
+  goTo(PAGES.login);
+}
+
 // ---- Data ----
+const getHospitals = () => apiRequest("/hospitals", { auth: false });
 const getDepartments = () => apiRequest("/departments", { auth: false });
 const getMyAppointments = () => apiRequest("/appointments");
 const createAppointment = (data) => apiRequest("/appointments", { method: "POST", body: data });
 
-// ---- Staff ----
 // date (opsional, YYYY-MM-DD): tandai dokter yang cuti pada tanggal itu
 const getDoctors = (departmentId, date) =>
-  apiRequest("/doctors?department_id=" + departmentId + (date ? "&date=" + date : ""), { auth: false });
+  apiRequest("/doctors?" + (departmentId ? "department_id=" + departmentId + "&" : "") + (date ? "date=" + date : ""), { auth: false });
+
+// ---- Staff ----
 const getStaffAppointments = () => apiRequest("/staff/appointments");
 const staffConfirm = (id, data) => apiRequest("/staff/appointments/" + id + "/confirm", { method: "PATCH", body: data });
 const staffDecline = (id, note) => apiRequest("/staff/appointments/" + id + "/decline", { method: "PATCH", body: { staff_note: note } });
@@ -97,3 +120,37 @@ const suggestDepartment = (message) => apiRequest("/suggest-department", { metho
 const getNotifications = () => apiRequest("/notifications");
 const markNotificationRead = (id) => apiRequest("/notifications/" + id + "/read", { method: "PATCH" });
 const markAllNotificationsRead = () => apiRequest("/notifications/read-all", { method: "PATCH" });
+
+// ---- Pembantu tampilan ----
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function initials(name) {
+  return String(name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+}
+
+function parseDate(value) {
+  // "2026-12-10" atau "2026-12-10 08:30:00" atau ISO
+  const d = new Date(String(value).length === 10 ? value + "T12:00:00" : String(value).replace(" ", "T"));
+  return isNaN(d) ? null : d;
+}
+
+function formatDate(value) {
+  const d = parseDate(value);
+  return d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+}
+
+function todayISO() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+const STATUS_LABEL = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  called: "Called",
+  completed: "Completed",
+  declined: "Declined",
+  missed: "Missed",
+};

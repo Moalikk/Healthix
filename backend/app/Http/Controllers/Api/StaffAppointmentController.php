@@ -19,6 +19,7 @@ class StaffAppointmentController extends Controller
         $appointments = DB::table('appointments')
             ->join('users', 'appointments.user_id', '=', 'users.id')
             ->join('departments', 'appointments.department_id', '=', 'departments.id')
+            ->leftJoin('doctors', 'appointments.doctor_id', '=', 'doctors.id')
             ->when($request->query('date'), fn ($q, $v) => $q->where('appointments.appointment_date', $v))
             ->when($request->query('status'), fn ($q, $v) => $q->where('appointments.status', $v))
             ->when($request->query('department_id'), fn ($q, $v) => $q->where('appointments.department_id', $v))
@@ -35,8 +36,11 @@ class StaffAppointmentController extends Controller
                 'appointments.queue_number',
                 'appointments.doctor_id',
                 'appointments.staff_note',
+                'appointments.created_at',
+                'appointments.updated_at',
                 'users.name as patient_name',
-                'departments.name as department_name'
+                'departments.name as department_name',
+                'doctors.name as doctor_name'
             )
             ->get();
 
