@@ -1,6 +1,11 @@
 // Penghubung ke backend Laravel. Dipakai oleh login.html, citizen/index.html dan staff/index.html.
 // Alamat API mengikuti host yang dipakai membuka halaman (port 8000), jadi tidak perlu diubah
 // saat dibuka dari laptop lain atau dari VM.
+// true  = MODE DEMO: tanpa backend, data palsu disimpan di browser (js/mock-api.js).
+//         Semua orang bisa membuka website tanpa PHP / MySQL / "php artisan serve".
+// false = memakai backend Laravel asli (jalankan "php artisan serve" dulu).
+const USE_MOCK = true;
+
 const API_BASE = "http://" + (window.location.hostname || "127.0.0.1") + ":8000/api";
 
 // Folder frontend (dihitung dari lokasi file ini: frontend/js/api.js -> frontend/)
@@ -56,27 +61,32 @@ async function apiRequest(path, { method = "GET", body = null, auth = true } = {
   if (body) headers["Content-Type"] = "application/json";
   if (auth && getToken()) headers["Authorization"] = "Bearer " + getToken();
 
-  let response;
-  try {
-    response = await fetch(API_BASE + path, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : null,
-    });
-  } catch {
-    throw new Error("Cannot reach the server. Please check that the backend is running.");
+  let status, result;
+  if (USE_MOCK) {
+    ({ status, result } = mockRequest(path, { method, body, auth }));
+  } else {
+    let response;
+    try {
+      response = await fetch(API_BASE + path, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null,
+      });
+    } catch {
+      throw new Error("Cannot reach the server. Please check that the backend is running.");
+    }
+    status = response.status;
+    result = await response.json().catch(() => ({}));
   }
 
-  const result = await response.json().catch(() => ({}));
-
-  if (response.status === 401 && auth) {
+  if (status === 401 && auth) {
     // Token tidak berlaku lagi -> login ulang
     clearSession();
     goTo(PAGES.login);
     throw new Error("Please sign in again.");
   }
 
-  if (!response.ok) {
+  if (status < 200 || status >= 300) {
     // Laravel mengirim detail validasi di result.errors
     const firstError = result.errors ? Object.values(result.errors)[0][0] : null;
     throw new Error(firstError || result.message || "Request failed");
