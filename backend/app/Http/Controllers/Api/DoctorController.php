@@ -17,6 +17,7 @@ class DoctorController extends Controller
 
         $doctors = DB::table('doctors')
             ->join('departments', 'doctors.department_id', '=', 'departments.id')
+            ->join('hospitals', 'departments.hospital_id', '=', 'hospitals.id')
             ->when($date, function ($q) use ($date) {
                 $q->leftJoin('doctor_leaves', function ($join) use ($date) {
                     $join->on('doctor_leaves.doctor_id', '=', 'doctors.id')
@@ -24,9 +25,13 @@ class DoctorController extends Controller
                 })->addSelect('doctor_leaves.id as leave_id', 'doctor_leaves.reason as leave_reason');
             })
             ->where('doctors.is_active', true)
+            ->where('hospitals.is_active', true)
             ->when($request->query('department_id'), fn ($q, $id) => $q->where('doctors.department_id', $id))
             ->addSelect(
                 'doctors.id',
+                'doctors.department_id',
+                'departments.hospital_id',
+                'hospitals.name as hospital_name',
                 'doctors.name',
                 'doctors.specialization',
                 'doctors.photo_url',

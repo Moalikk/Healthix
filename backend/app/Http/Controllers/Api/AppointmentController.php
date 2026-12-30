@@ -42,6 +42,7 @@ class AppointmentController extends Controller
     {
         $data = $request->validate([
             'department_id'    => 'required|exists:departments,id',
+            'doctor_id'        => 'nullable|exists:doctors,id',
             'appointment_date' => 'required|date|after_or_equal:today',
             'complaint'        => 'nullable|string|max:1000',
         ]);
@@ -65,9 +66,20 @@ class AppointmentController extends Controller
                 ]);
             }
 
+            if (!empty($data['doctor_id'])) {
+                $doctorMatchesDepartment = DB::table('doctors')
+                    ->where('id', $data['doctor_id'])
+                    ->where('department_id', $data['department_id'])
+                    ->exists();
+                if (!$doctorMatchesDepartment) {
+                    throw ValidationException::withMessages(['doctor_id' => 'The selected doctor does not belong to this department.']);
+                }
+            }
+
             return DB::table('appointments')->insertGetId([
                 'user_id'          => $userId,
                 'department_id'    => $data['department_id'],
+                'doctor_id'        => $data['doctor_id'] ?? null,
                 'appointment_date' => $data['appointment_date'],
                 'complaint'        => $data['complaint'] ?? null,
                 'created_at'       => now(),

@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
         $loginLimit = (int) env('LOGIN_RATE_LIMIT', 5);       // percobaan login per menit (per email + IP)
         $registerLimit = (int) env('REGISTER_RATE_LIMIT', 10); // pendaftaran per menit (per IP)
         $bookingLimit = (int) env('BOOKING_RATE_LIMIT', 10);   // permohonan baru per menit (per user)
+        $chatLimit = (int) env('CHAT_RATE_LIMIT', 20);         // pesan chat per menit (per user)
 
         $tooMany = fn (string $message) => function (Request $request, array $headers) use ($message) {
             $wait = $headers['Retry-After'] ?? 60;
@@ -31,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute($loginLimit)
                 ->by(strtolower((string) $request->input('email')) . '|' . $request->ip())
                 ->response($tooMany('Too many login attempts.')));
+
+        RateLimiter::for('chat', fn (Request $request) =>
+            Limit::perMinute($chatLimit)
+                ->by((string) ($request->user()?->id ?? $request->ip()))
+                ->response($tooMany('Too many chat messages.')));
 
         RateLimiter::for('register', fn (Request $request) =>
             Limit::perMinute($registerLimit)

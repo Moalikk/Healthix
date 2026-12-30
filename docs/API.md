@@ -202,3 +202,32 @@ Response 200:
 }
 ```
 Jika terdeteksi kata darurat: `emergency: true`, `department_id: null`, dan `reason` berisi arahan ke 112 / IGD.
+
+## POST /chat
+Butuh Bearer token (citizen). Asisten kesehatan: ngobrol biasa, tanya hal medis, dan saran poli/dokter. Bukan diagnosis.
+
+Body: `{ "messages": [{"role":"user","content":"saya sakit gigi"}], "lang": "id" }`
+(maks. 16 pesan terakhir; pesan terakhir harus dari `user`; `lang` = `en` atau `id`)
+
+Response 200:
+```json
+{
+  "data": {
+    "reply": "Maaf mendengarnya. Sudah berapa lama sakit giginya?",
+    "options": ["Sejak hari ini", "Sudah 3 hari", "Lebih dari seminggu"],
+    "recommendation": {
+      "department_id": 3, "department_name": "Dental Clinic",
+      "hospital_id": 1, "hospital_name": "RS Harapan Sehat",
+      "doctor_id": 3, "doctor_name": "drg. Maya Lestari", "why": "..."
+    },
+    "emergency": false,
+    "mode": "ai"
+  }
+}
+```
+- `options`: pilihan jawaban singkat untuk ditekan pasien (boleh kosong).
+- `recommendation`: poli/dokter dari database (boleh `null`).
+- `mode`: `ai` (Claude), `basic` (tanpa AI, pencocokan kata kunci), atau `safety` (darurat/krisis, jawaban tetap).
+- Darurat medis dan krisis kesehatan jiwa dijawab langsung tanpa AI (112, 119 tekan 8).
+- Aktifkan AI dengan mengisi `GEMINI_API_KEY` (gratis, dari aistudio.google.com/apikey) atau `ANTHROPIC_API_KEY` (Claude, berbayar) di `backend/.env`. Jika keduanya ada, Claude dipakai. Kosong = mode `basic`.
+- Batas: `CHAT_RATE_LIMIT` (default 20 pesan/menit per user).

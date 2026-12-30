@@ -31,8 +31,8 @@ class DemoDataSeeder extends Seeder
         // Contoh dokter cuti (untuk mendemokan penolakan konfirmasi)
         $tomorrow = now()->addDay()->toDateString();
         $leaves = [
-            ['dr. Bayu Pratama', 'Medical conference'],
-            ['dr. Siti Aminah', 'Annual leave'],
+            ['dr. Rina Wijaya, Sp.DV', 'Medical conference'],
+            ['dr. Hana Kartika, Sp.A', 'Annual leave'],
         ];
 
         foreach ($leaves as [$doctorName, $reason]) {
